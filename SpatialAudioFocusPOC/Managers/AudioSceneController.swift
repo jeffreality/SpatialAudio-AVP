@@ -113,14 +113,18 @@ final class AudioSceneController {
             let dominantGap = maxBaseFocus - baseFocus
 
             // Base = "I’m in this orb’s neighborhood"
-            let baseTarget = lerp(-16, -3, baseFocus) - (dominantGap * 2.0)
+            let baseTarget =
+                lerp(-8, -1, baseFocus)
+                - (detailFocus * 14)
+                - (dominantGap * 2.0)
 
             // Detail = "I’m basically right up on the orb"
             let detailTarget: Float
+
             if detailFocus <= 0.001 {
                 detailTarget = -80
             } else {
-                detailTarget = lerp(-34, -2, powf(detailFocus, 1.35))
+                detailTarget = lerp(-28, 0, powf(detailFocus, 1.35))
             }
 
             targetBaseGains[index] = min(baseTarget, 0)
@@ -227,7 +231,7 @@ final class AudioSceneController {
         baseSource.name = "\(name)_base_source"
         baseSource.components.set(
             SpatialAudioComponent(
-                gain: -8,
+                gain: 0,
                 directLevel: 1,
                 reverbLevel: 0.35,
                 directivity: .beam(focus: 0),
@@ -240,7 +244,7 @@ final class AudioSceneController {
         detailSource.name = "\(name)_detail_source"
         detailSource.components.set(
             SpatialAudioComponent(
-                gain: -24,
+                gain: 0,
                 directLevel: 1,
                 reverbLevel: 0.15,
                 directivity: .beam(focus: 0.35),
@@ -251,7 +255,7 @@ final class AudioSceneController {
 
         let config = AudioFileResource.Configuration(
             shouldLoop: true,
-            shouldRandomizeStartTime: true
+            shouldRandomizeStartTime: false
         )
 
         var baseController: AudioPlaybackController?
@@ -290,11 +294,11 @@ final class AudioSceneController {
     }
 
     private func baseFocus(for distance: Float) -> Float {
-        focus(for: distance, near: 0.40, far: 1.8)
+        focus(for: distance, near: 0.55, far: 3.0)
     }
 
     private func detailFocus(for distance: Float) -> Float {
-        focus(for: distance, near: 0.05, far: 0.40)
+        focus(for: distance, near: 0.08, far: 0.55)
     }
 
     private func focus(for distance: Float, near: Float, far: Float) -> Float {
